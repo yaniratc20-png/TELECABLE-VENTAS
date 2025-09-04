@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Reporte Diario de Ventas - Telecable</title>
+<style>
+:root{
+  --blue-1:#007bff; --blue-2:#00c6ff; --green-1:#00c853;
+  --accent-dark:#004d40; --bg:#f0f9f7; --card:#fff; --muted:#6b7280;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+body{font-family:Inter, "Segoe UI", Roboto, Arial, sans-serif; margin:0; background:var(--bg); color:#0f172a;}
+.container{max-width:1100px; margin:18px auto; padding:0 16px;}
+.topbar{display:flex; align-items:center; gap:16px; margin-bottom:16px;}
+.logo{flex:0 0 auto; background:#fff; padding:10px; border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,0.12);}
+.logo img{width:250px; height:auto;}
+.header{flex:1 1 auto; background:linear-gradient(90deg,var(--blue-1),var(--blue-2)); color:#fff; padding:18px 20px; border-radius:12px; display:flex; align-items:center; justify-content:center; min-height:72px;}
+.header h1{font-size:22px; margin:0; text-align:center; line-height:1.1;}
+form{background:var(--card); padding:18px; border-radius:12px; box-shadow:0 8px 24px rgba(7,7,7,0.06);}
+.grid-2{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+label{display:block; font-weight:600; color:var(--accent-dark); margin-bottom:6px; font-size:14px;}
+input, select, textarea{width:100%; padding:12px; border-radius:8px; border:1px solid #d1d5db; font-size:16px; min-height:48px;}
+input:focus, select:focus, textarea:focus{border-color:var(--blue-1); box-shadow:0 6px 14px rgba(0,123,255,0.08);}
+textarea{min-height:110px; resize:vertical; font-size:15px;}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:14px 16px; border-radius:10px; border:none; color:#fff; font-weight:700; cursor:pointer; font-size:16px; min-height:52px; transition:transform .18s ease, box-shadow .18s ease; box-shadow:0 4px 10px rgba(0,0,0,0.12);}
+.btn:active{transform:translateY(1px);}
+.btn.add{background:linear-gradient(90deg,var(--green-1),var(--blue-1));}
+.btn.submit{width:100%; background:linear-gradient(135deg,var(--blue-1),var(--green-1)); font-size:17px;}
+.actions-row{display:flex; gap:12px; align-items:center; margin-top:8px; flex-wrap:wrap;}
+.small-note, .muted{font-size:13px; color:var(--muted);}
+.bounce{animation:bounce 0.42s;}
+@keyframes bounce{0%{transform:scale(1);}30%{transform:scale(0.9);}50%{transform:scale(1.05);}70%{transform:scale(0.95);}100%{transform:scale(1);}}
+.clientes-wrapper{display:flex; flex-direction:column; gap:12px; margin-bottom:12px;}
+.cliente-card{background:#fff; padding:12px; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.06);}
+.cliente-card label{font-size:13px; margin-top:6px;}
+.cliente-card input, .cliente-card select{width:100%; min-height:44px; font-size:14px;}
+@media(max-width:880px){.topbar{flex-direction:column; align-items:stretch; gap:12px;}.logo img{width:180px;}.header{border-radius:10px; padding:14px;}.header h1{font-size:20px;}.grid-2{grid-template-columns:1fr;}}
+@media(max-width:420px){.logo img{width:150px;}.header h1{font-size:18px;}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="topbar">
+    <div class="logo"><img src="telecable.logo.png" alt="Telecable Logo"></div>
+    <div class="header"><h1>📋 Reporte Diario de Ventas en Campo</h1></div>
+  </div>
+
+  <form id="reporteForm" novalidate>
+    <div class="grid-2">
+      <div><label for="dni">🆔 DNI de la Vendedora</label><input id="dni" name="dni" required></div>
+      <div><label for="fecha">📅 Fecha</label><input id="fecha" type="date" name="fecha" required></div>
+    </div>
+    <div class="grid-2">
+      <div>
+        <label for="turno">🕒 Turno</label>
+        <select id="turno" name="turno" required>
+          <option value="">Seleccione...</option>
+          <option>Mañana</option><option>Tarde</option>
+        </select>
+      </div>
+      <div>
+        <label for="ciudad">🏢 Sede del Vendedor</label>
+        <select id="ciudad" name="ciudad" required>
+          <option value="">Seleccione...</option>
+          <option>Jauja</option>
+          <option>Huancayo - El Tambo</option>
+          <option>Huancayo - Sicaya</option>
+          <option>La Oroya</option>
+        </select>
+      </div>
+    </div>
+    <div><label for="vendedor">👤 Nombre del Vendedor(a)</label><input id="vendedor" name="vendedor" required></div>
+    <div class="grid-2">
+      <div><label for="zona">📍 Zona / Sector</label><input id="zona" name="zona"></div>
+      <div><label for="nap">🔌 Caja NAP</label><input id="nap" name="nap"></div>
+    </div>
+
+    <h3>Clientes Visitados</h3>
+    <p class="small-note">Rellene con los datos que tenga</p>
+    <div class="clientes-wrapper" id="clientesWrapper">
+      <!-- Se agregarán los clientes aquí -->
+    </div>
+    <div class="actions-row">
+      <button type="button" class="btn add" id="addClienteBtn">➕ Agregar Cliente</button>
+      <span class="muted">Añade cuantos clientes necesites</span>
+    </div>
+
+    <h3>Resultado del Turno</h3>
+    <label for="comentarios">📝 Comentarios generales</label>
+    <textarea id="comentarios" name="comentarios"></textarea>
+
+    <button type="submit" class="btn submit" id="submitBtn">📤 Enviar y Descargar</button>
+  </form>
+</div>
+
+<!-- jsPDF para generar PDF local -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+/* URL de tu WebApp (tu link nuevo) */
+const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxV0eSECpCwdw_LqVaSGrNrs_uwljwINR1ss8RmU4uYcrSh0VQhDjh4rNMcfBR9_iQS/exec";
+
+/* Lógica para agregar clientes (manteniendo diseño) */
+let clienteCount = 0;
+const wrapper = document.getElementById("clientesWrapper");
+
+document.getElementById("addClienteBtn").addEventListener("click", ()=>{
+  if(document.activeElement) document.activeElement.blur();
+  clienteCount++;
+  const card = document.createElement("div");
+  card.classList.add("cliente-card");
+  card.innerHTML = `
+    <label>Cliente #${clienteCount}</label>
+    <div><label>Nombre</label><input type="text" class="cliente-nombre" name="c-nombre-${clienteCount}"></div>
+    <div><label>Dirección</label><input type="text" class="cliente-direccion" name="c-direccion-${clienteCount}"></div>
+    <div><label>Teléfono</label><input type="text" class="cliente-telefono" name="c-telefono-${clienteCount}"></div>
+    <div><label>Servicio</label>
+      <select class="cliente-servicio" name="c-servicio-${clienteCount}">
+        <option value="">Seleccione...</option>
+        <option>Dúo Internet + TV</option>
+        <option>Solo Internet</option>
+        <option>Solo Cable</option>
+        <option>Otro</option>
+      </select>
+    </div>
+    <div><label>Observaciones</label><input type="text" class="cliente-observaciones" name="c-obs-${clienteCount}"></div>
+  `;
+  setTimeout(()=>wrapper.appendChild(card),50);
+  card.scrollIntoView({behavior:'smooth'});
+});
+
+/* Helpers para recolectar y validar */
+function colectarClientes(){
+  const rows = [];
+  document.querySelectorAll(".cliente-card").forEach(card=>{
+    rows.push({
+      nombre: (card.querySelector(".cliente-nombre")?.value||"").trim(),
+      direccion: (card.querySelector(".cliente-direccion")?.value||"").trim(),
+      telefono: (card.querySelector(".cliente-telefono")?.value||"").trim(),
+      servicio: (card.querySelector(".cliente-servicio")?.value||"").trim(),
+      observaciones: (card.querySelector(".cliente-observaciones")?.value||"").trim()
+    });
+  });
+  return rows.filter(c=> Object.values(c).some(v=>v) ); // eliminar clientes totalmente vacíos
+}
+
+function validarBasico(){
+  return document.getElementById("dni").value.trim()
+    && document.getElementById("fecha").value
+    && document.getElementById("turno").value
+    && document.getElementById("ciudad").value
+    && document.getElementById("vendedor").value.trim();
+}
+
+/* Envío de datos al WebApp */
+async function enviarDatosDrive(){
+  const clientes = colectarClientes();
+  const payload = {
+    dni: document.getElementById("dni").value || "",
+    fecha: document.getElementById("fecha").value || "",
+    turno: document.getElementById("turno").value || "",
+    ciudad: document.getElementById("ciudad").value || "",
+    vendedor: document.getElementById("vendedor").value || "",
+    zona: document.getElementById("zona").value || "",
+    nap: document.getElementById("nap").value || "",
+    comentarios: document.getElementById("comentarios").value || "",
+    clientes: clientes
+  };
+
+  try{
+    // Usamos mode: "no-cors" para evitar bloqueos si tu WebApp no responde CORS desde Apps Script.
+    // Nota: con no-cors la respuesta es "opaqua" y no podremos leer el JSON devuelto.
+    await fetch(WEBAPP_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify(payload)
+    });
+    console.log("Intento de envío realizado (no-cors). Payload:", payload);
+  }catch(err){
+    console.error("Error al enviar al WebApp:", err);
+    throw err;
+  }
+}
+
+/* Generar PDF (igual que en diseño original) */
+function descargarPDF(){
+  const {jsPDF} = window.jspdf;
+  const doc = new jsPDF();
+  let y=20;
+  doc.setFontSize(14);
+  doc.text("Reporte Diario de Ventas - Telecable",10,y);
+  y+=10;
+  doc.setFontSize(10);
+  doc.text(`DNI: ${document.getElementById("dni").value||""}`,10,y+=10);
+  doc.text(`Fecha: ${document.getElementById("fecha").value||""}`,100,y);
+  doc.text(`Turno: ${document.getElementById("turno").value||""}`,10,y+=10);
+  doc.text(`Sede: ${document.getElementById("ciudad").value||""}`,100,y);
+  doc.text(`Vendedor: ${document.getElementById("vendedor").value||""}`,10,y+=10);
+  doc.text(`Zona: ${document.getElementById("zona").value||""}`,100,y);
+  doc.text(`NAP: ${document.getElementById("nap").value||""}`,10,y+=10);
+  doc.text("Comentarios:",10,y+=10);
+  const comentarios = document.getElementById("comentarios").value||"-";
+  const lines = doc.splitTextToSize(comentarios, 180);
+  doc.text(lines, 10, y+=6);
+  y += lines.length*6;
+
+  const clientes = colectarClientes();
+  if(clientes.length){
+    y += 8;
+    doc.setFontSize(12);
+    doc.text("Clientes visitados:",10,y);
+    doc.setFontSize(10);
+    y += 6;
+    clientes.forEach((c, idx)=>{
+      const bloque = `#${idx+1} - ${c.nombre||"-"} | ${c.direccion||"-"} | ${c.telefono||"-"} | ${c.servicio||"-"} | ${c.observaciones||"-"}`;
+      const l = doc.splitTextToSize(bloque, 180);
+      if(y + l.length*6 > 280){ doc.addPage(); y=20; }
+      doc.text(l, 10, y);
+      y += l.length*6 + 4;
+    });
+  }
+
+  const fecha = (document.getElementById("fecha").value||"").replaceAll("-","");
+  const vendedor = (document.getElementById("vendedor").value||"").trim().replace(/\s+/g,"_");
+  const nombreArchivo = `Reporte_Telecable_${fecha||"sin_fecha"}_${vendedor||"sin_vendedor"}.pdf`;
+  doc.save(nombreArchivo);
+}
+
+/* Submit del formulario (manteniendo UX original) */
+const form = document.getElementById("reporteForm");
+const enviarBtn = document.getElementById("submitBtn");
+
+form.addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  if(!validarBasico()){
+    alert("Por favor completa los datos del vendedor.");
+    return;
+  }
+  enviarBtn.classList.add("bounce");
+  setTimeout(()=>enviarBtn.classList.remove("bounce"),420);
+
+  // 1) Enviar a Drive (Apps Script)
+  try{
+    await enviarDatosDrive();
+    console.log("✔️ Envío iniciado.");
+  }catch(err){
+    console.warn("⚠️ Falló intento de envío (ver consola).", err);
+  }
+
+  // 2) Generar PDF local
+  descargarPDF();
+
+  // 3) Reset (manteniendo flujo)
+  form.reset();
+  wrapper.innerHTML = '';
+  clienteCount = 0;
+});
+</script>
+</body>
+</html>
